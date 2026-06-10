@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI Interview Question Generator - Prepare for your placements by generating high-quality technical, MCQ, HR, and coding questions using Google Gemini API."
+    />
+    <title>AI Interview Question Generator - Placement Mentor</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Stylesheet -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <!-- Decorative background elements -->
+    <div class="stars-overlay"></div>
+    <div class="glow-sphere glow-sphere-1"></div>
+    <div class="glow-sphere glow-sphere-2"></div>
+
+    <div class="app-container">
+      <!-- Header Section -->
+      <header class="app-header">
+        <div class="logo-container">
+          <div class="logo-icon">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </div>
+          <h1 id="app-title">AI Interview Question Generator</h1>
+        </div>
+        <p class="app-subtitle">
+          Generate placement-ready interview questions using Google Gemini API
+        </p>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="app-main">
+        <div class="grid-layout">
+          <!-- Left Side: Configuration Controls -->
+          <section class="card form-card">
+            <h2 class="card-title">Setup Interview Panel</h2>
+            <form id="generator-form" novalidate>
+              <!-- Topic Field -->
+              <div class="form-group">
+                <label for="topic-input">Skill or Topic</label>
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    id="topic-input"
+                    name="topic"
+                    placeholder="e.g., React.js, Python, DSA, DBMS"
+                    required
+                    autocomplete="off"
+                  />
+                  <span class="input-focus-line"></span>
+                </div>
+                <!-- Suggested Quick Select Tags -->
+                <div class="suggested-tags">
+                  <span class="tag" role="button" tabindex="0">React.js</span>
+                  <span class="tag" role="button" tabindex="0">Python</span>
+                  <span class="tag" role="button" tabindex="0">DBMS</span>
+                  <span class="tag" role="button" tabindex="0">DSA</span>
+                  <span class="tag" role="button" tabindex="0">AI/ML</span>
+                  <span class="tag" role="button" tabindex="0">MERN Stack</span>
+                </div>
+              </div>
+
+              <!-- Difficulty Dropdown -->
+              <div class="form-group">
+                <label for="difficulty-select">Difficulty Level</label>
+                <div class="select-wrapper">
+                  <select id="difficulty-select" name="difficulty" required>
+                    <option value="" disabled selected>Select level</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                  <span class="select-arrow"></span>
+                </div>
+              </div>
+
+              <!-- Question Type Dropdown -->
+              <div class="form-group">
+                <label for="type-select">Question Type</label>
+                <div class="select-wrapper">
+                  <select id="type-select" name="question_type" required>
+                    <option value="" disabled selected>Select type</option>
+                    <option value="Technical Questions">
+                      Technical Questions
+                    </option>
+                    <option value="MCQs">MCQs</option>
+                    <option value="HR Questions">HR Questions</option>
+                    <option value="Coding Questions">Coding Questions</option>
+                    <option value="Mixed Questions">Mixed Questions</option>
+                  </select>
+                  <span class="select-arrow"></span>
+                </div>
+              </div>
+
+              <!-- Count Dropdown -->
+              <div class="form-group">
+                <label for="count-select">Number of Questions</label>
+                <div class="select-wrapper">
+                  <select id="count-select" name="count" required>
+                    <option value="5" selected>5 Questions</option>
+                    <option value="10">10 Questions</option>
+                    <option value="15">15 Questions</option>
+                  </select>
+                  <span class="select-arrow"></span>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <button type="submit" id="generate-btn" class="btn btn-primary">
+                <span class="btn-text">Generate Questions</span>
+                <div class="btn-loader hidden">
+                  <div class="spinner-bounce"></div>
+                  <div class="spinner-bounce"></div>
+                  <div class="spinner-bounce"></div>
+                </div>
+              </button>
+            </form>
+          </section>
+
+          <!-- Right Side: Generator Output -->
+          <section class="card output-card">
+            <div class="output-header">
+              <h2 class="card-title">Interviewer Console</h2>
+              <div class="output-actions">
+                <button
+                  type="button"
+                  id="copy-btn"
+                  class="btn btn-secondary btn-icon hidden"
+                  title="Copy to Clipboard"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect
+                      x="9"
+                      y="9"
+                      width="13"
+                      height="13"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <path
+                      d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                    ></path>
+                  </svg>
+                  <span>Copy</span>
+                </button>
+                <button
+                  type="button"
+                  id="clear-btn"
+                  class="btn btn-secondary btn-icon hidden"
+                  title="Clear Output"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path
+                      d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                    ></path>
+                  </svg>
+                  <span>Clear</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Scrollable Response Area -->
+            <div id="output-content" class="output-content empty-state">
+              <!-- 1. Default Empty State -->
+              <div id="empty-view" class="status-view">
+                <div class="status-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                    ></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                  </svg>
+                </div>
+                <h3>No Questions Generated</h3>
+                <p>
+                  Configure the session details and generate placement questions
+                  instantly.
+                </p>
+              </div>
+
+              <!-- 2. Loading State -->
+              <div id="loading-view" class="status-view hidden">
+                <div class="loader-ring">
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                </div>
+                <h3>Drafting Questions...</h3>
+                <p>
+                  Engaging Gemini AI to synthesize placement-oriented scenarios
+                  and answers.
+                </p>
+              </div>
+
+              <!-- 3. Error State -->
+              <div id="error-view" class="status-view error-state hidden">
+                <div class="status-icon error-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                </div>
+                <h3>Generation Interrupted</h3>
+                <p id="error-message">
+                  An error occurred during communication with Gemini API.
+                </p>
+              </div>
+
+              <!-- 4. Result View -->
+              <div id="results-view" class="results-view hidden">
+                <div id="questions-output" class="questions-output"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Copy Status Notification -->
+    <div id="toast" class="toast hidden">
+      <div class="toast-body">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span id="toast-message">Text copied to clipboard!</span>
+      </div>
+    </div>
+
+    <!-- Script Entrypoint -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
